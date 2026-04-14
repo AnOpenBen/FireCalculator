@@ -1,0 +1,24 @@
+{
+  "accounts": {
+    "balance401k": 100000,
+    "balanceRothIRA": 14000,
+    "rothContributionBasis": 14000,
+    "balanceTaxable": 10000,
+    "taxableCostBasis": 4000
+  },
+  "personal": {
+    "currentAge": 25,
+    "targetRetirementAge": 67
+  },
+  "financial": {
+    "targetAnnualSpending": 75000,
+    "expectedGrowthRate": 0.07,
+    "inflationRate": 0.03,
+    "annualContribution401k": 15000,
+    "annualContributionRothIRA": 3000,
+    "annualContributionTaxable": 0,
+    "maxProjectionAge": 100
+  },
+  "federalTaxFile": "tax-brackets/federal/single.json",
+  "stateTaxFile": "tax-brackets/state/california.json"
+}

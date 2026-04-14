@@ -1,0 +1,18 @@
+{
+  "stateName": "California",
+  "standardDeduction": 5363,
+  "ordinaryIncome": [
+    { "floor": 0, "ceiling": 10412, "rate": 0.01 },
+    { "floor": 10412, "ceiling": 24684, "rate": 0.02 },
+    { "floor": 24684, "ceiling": 38959, "rate": 0.04 },
+    { "floor": 38959, "ceiling": 54081, "rate": 0.06 },
+    { "floor": 54081, "ceiling": 68350, "rate": 0.08 },
+    { "floor": 68350, "ceiling": 349137, "rate": 0.093 },
+    { "floor": 349137, "ceiling": 418961, "rate": 0.103 },
+    { "floor": 418961, "ceiling": 698271, "rate": 0.113 },
+    { "floor": 698271, "ceiling": 999999999, "rate": 0.123 }
+  ],
+  "capitalGains": [
+    { "floor": 0, "ceiling": 999999999, "rate": 0.123 }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "stateName": "Washington",
+  "standardDeduction": 0,
+  "ordinaryIncome": [],
+  "capitalGains": [
+    { "floor": 0, "ceiling": 250000, "rate": 0.0 },
+    { "floor": 250000, "ceiling": 999999999, "rate": 0.07 }
+  ]
+}

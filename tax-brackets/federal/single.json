@@ -1,0 +1,18 @@
+{
+  "filingStatus": "Single",
+  "standardDeduction": 14600,
+  "ordinaryIncome": [
+    { "floor": 0, "ceiling": 11600, "rate": 0.10 },
+    { "floor": 11600, "ceiling": 47150, "rate": 0.12 },
+    { "floor": 47150, "ceiling": 100525, "rate": 0.22 },
+    { "floor": 100525, "ceiling": 191950, "rate": 0.24 },
+    { "floor": 191950, "ceiling": 243725, "rate": 0.32 },
+    { "floor": 243725, "ceiling": 609350, "rate": 0.35 },
+    { "floor": 609350, "ceiling": 999999999, "rate": 0.37 }
+  ],
+  "capitalGains": [
+    { "floor": 0, "ceiling": 47025, "rate": 0.0 },
+    { "floor": 47025, "ceiling": 518900, "rate": 0.15 },
+    { "floor": 518900, "ceiling": 999999999, "rate": 0.20 }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "stateName": "New York",
+  "standardDeduction": 8000,
+  "ordinaryIncome": [
+    { "floor": 0, "ceiling": 8500, "rate": 0.04 },
+    { "floor": 8500, "ceiling": 11700, "rate": 0.045 },
+    { "floor": 11700, "ceiling": 13900, "rate": 0.0525 },
+    { "floor": 13900, "ceiling": 80650, "rate": 0.055 },
+    { "floor": 80650, "ceiling": 215400, "rate": 0.06 },
+    { "floor": 215400, "ceiling": 1077550, "rate": 0.0685 },
+    { "floor": 1077550, "ceiling": 5000000, "rate": 0.0965 },
+    { "floor": 5000000, "ceiling": 25000000, "rate": 0.103 },
+    { "floor": 25000000, "ceiling": 999999999, "rate": 0.109 }
+  ],
+  "capitalGains": [
+    { "floor": 0, "ceiling": 999999999, "rate": 0.109 }
+  ]
+}

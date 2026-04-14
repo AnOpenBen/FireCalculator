@@ -1,0 +1,8 @@
+{
+  "stateName": "Colorado",
+  "standardDeduction": 0,
+  "ordinaryIncome": [],
+  "capitalGains": [
+    { "floor": 0, "ceiling": 99999999, "rate": 0.044 }
+  ]
+}
