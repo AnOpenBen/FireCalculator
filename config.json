@@ -17,6 +17,9 @@
     "annualContribution401k": 15000,
     "annualContributionRothIRA": 3000,
     "annualContributionTaxable": 0,
+    "annualContribution401kIncrease": 0.03,
+    "annualContributionRothIRAIncrease": 0.03,
+    "annualContributionTaxableIncrease": 0.05,
     "maxProjectionAge": 100
   },
   "federalTaxFile": "tax-brackets/federal/single.json",

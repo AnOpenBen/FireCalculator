@@ -38,5 +38,12 @@ public class FinancialAssumptions
     public decimal AnnualContribution401k { get; set; }
     public decimal AnnualContributionRothIRA { get; set; }
     public decimal AnnualContributionTaxable { get; set; }
+
+    // Yearly compounding growth rate applied to each contribution (e.g. 0.03 = +3%/yr)
+    // to model paycheck and IRS contribution limit increases.
+    public decimal AnnualContribution401kIncrease { get; set; }
+    public decimal AnnualContributionRothIRAIncrease { get; set; }
+    public decimal AnnualContributionTaxableIncrease { get; set; }
+
     public int MaxProjectionAge { get; set; }
 }

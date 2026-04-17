@@ -66,9 +66,12 @@ try {
         $"Target Retirement Age:    {config.Personal.TargetRetirementAge} ({config.Personal.TargetRetirementAge - config.Personal.CurrentAge} years)");
     Console.WriteLine();
     Console.WriteLine("Annual Contributions:");
-    Console.WriteLine($"  401(k):     ${config.Financial.AnnualContribution401k:N0}");
-    Console.WriteLine($"  Roth IRA:   ${config.Financial.AnnualContributionRothIRA:N0}");
-    Console.WriteLine($"  Taxable:    ${config.Financial.AnnualContributionTaxable:N0}");
+    Console.WriteLine(
+        $"  401(k):     ${config.Financial.AnnualContribution401k:N0}{FormatIncrease(config.Financial.AnnualContribution401kIncrease)}");
+    Console.WriteLine(
+        $"  Roth IRA:   ${config.Financial.AnnualContributionRothIRA:N0}{FormatIncrease(config.Financial.AnnualContributionRothIRAIncrease)}");
+    Console.WriteLine(
+        $"  Taxable:    ${config.Financial.AnnualContributionTaxable:N0}{FormatIncrease(config.Financial.AnnualContributionTaxableIncrease)}");
     var totalContribution = config.Financial.AnnualContribution401k +
                             config.Financial.AnnualContributionRothIRA +
                             config.Financial.AnnualContributionTaxable;
@@ -270,4 +273,9 @@ static string FormatLarge(decimal value)
         return $"{value / 1_000:F0}k";
 
     return value.ToString("N0");
+}
+
+static string FormatIncrease(decimal growthRate)
+{
+    return growthRate > 0 ? $" (+{growthRate:P1}/yr)" : "";
 }

@@ -92,19 +92,26 @@ public class FireCalculator : IFireCalculator
 
         // ===== RUN RETIREMENT PROJECTION =====
         // Run retirement simulation starting from retirement age
-        // Project each account balance to retirement WITH contributions
-        var growthMultiplier = (decimal)Math.Pow((double)(1 + config.Financial.ExpectedGrowthRate), yearsToRetirement);
-
-        // Future value of annuity formula for contributions
-        var annuityFactor = yearsToRetirement > 0 ?
-            ((decimal)Math.Pow((double)(1 + config.Financial.ExpectedGrowthRate), yearsToRetirement) - 1) /
-            config.Financial.ExpectedGrowthRate :
-            0;
-
-        var projected401k = config.Accounts.Balance401k * growthMultiplier + config.Financial.AnnualContribution401k * annuityFactor;
-        var projectedRoth = config.Accounts.BalanceRothIRA * growthMultiplier + config.Financial.AnnualContributionRothIRA * annuityFactor;
-        var projectedTaxable = config.Accounts.BalanceTaxable * growthMultiplier +
-                               config.Financial.AnnualContributionTaxable * annuityFactor;
+        // Project each account balance to retirement WITH contributions, where
+        // each year's contribution grows by the configured increase amount.
+        var projected401k = ProjectBalanceWithGrowingContributions(
+            config.Accounts.Balance401k,
+            config.Financial.ExpectedGrowthRate,
+            config.Financial.AnnualContribution401k,
+            config.Financial.AnnualContribution401kIncrease,
+            yearsToRetirement);
+        var projectedRoth = ProjectBalanceWithGrowingContributions(
+            config.Accounts.BalanceRothIRA,
+            config.Financial.ExpectedGrowthRate,
+            config.Financial.AnnualContributionRothIRA,
+            config.Financial.AnnualContributionRothIRAIncrease,
+            yearsToRetirement);
+        var projectedTaxable = ProjectBalanceWithGrowingContributions(
+            config.Accounts.BalanceTaxable,
+            config.Financial.ExpectedGrowthRate,
+            config.Financial.AnnualContributionTaxable,
+            config.Financial.AnnualContributionTaxableIncrease,
+            yearsToRetirement);
 
         result.YearByYearProjection = _projectionEngine.ProjectRetirement(
             config,
@@ -192,10 +199,17 @@ public class FireCalculator : IFireCalculator
         var highBound = Math.Max(projectedBalance, theoreticalMin * 2m);
 
         // Calculate projected cost bases at retirement
+        var yearsContributing = Math.Max(0, yearsToRetirement);
         var projectedTaxableCostBasis = config.Accounts.TaxableCostBasis +
-                                        config.Financial.AnnualContributionTaxable * Math.Max(0, yearsToRetirement);
+                                        CumulativeContributions(
+                                            config.Financial.AnnualContributionTaxable,
+                                            config.Financial.AnnualContributionTaxableIncrease,
+                                            yearsContributing);
         var projectedRothContributionBasis = config.Accounts.RothContributionBasis +
-                                             config.Financial.AnnualContributionRothIRA * Math.Max(0, yearsToRetirement);
+                                             CumulativeContributions(
+                                                 config.Financial.AnnualContributionRothIRA,
+                                                 config.Financial.AnnualContributionRothIRAIncrease,
+                                                 yearsContributing);
 
         // Inflate tax brackets to retirement age
         var inflationMultiplier = yearsToRetirement > 0 ?
@@ -309,6 +323,11 @@ public class FireCalculator : IFireCalculator
         var taxableCostBasis = config.Accounts.TaxableCostBasis;
         var rothContributionBasis = config.Accounts.RothContributionBasis;
 
+        // Track each contribution separately so it can grow each year
+        var contribution401k = config.Financial.AnnualContribution401k;
+        var contributionRoth = config.Financial.AnnualContributionRothIRA;
+        var contributionTaxable = config.Financial.AnnualContributionTaxable;
+
         // Simulate year by year with contributions
         for (var age = config.Personal.CurrentAge; age <= config.Personal.TargetRetirementAge; age++) {
             var yearsToRetirement = config.Personal.TargetRetirementAge - age;
@@ -331,13 +350,18 @@ public class FireCalculator : IFireCalculator
 
             // Add contributions to each account and apply growth for next year
             if (age < config.Personal.TargetRetirementAge) {
-                balance401k = (balance401k + config.Financial.AnnualContribution401k) * (1 + config.Financial.ExpectedGrowthRate);
-                balanceRoth = (balanceRoth + config.Financial.AnnualContributionRothIRA) * (1 + config.Financial.ExpectedGrowthRate);
-                balanceTaxable = (balanceTaxable + config.Financial.AnnualContributionTaxable) * (1 + config.Financial.ExpectedGrowthRate);
+                balance401k = (balance401k + contribution401k) * (1 + config.Financial.ExpectedGrowthRate);
+                balanceRoth = (balanceRoth + contributionRoth) * (1 + config.Financial.ExpectedGrowthRate);
+                balanceTaxable = (balanceTaxable + contributionTaxable) * (1 + config.Financial.ExpectedGrowthRate);
 
                 // Update cost bases
-                taxableCostBasis += config.Financial.AnnualContributionTaxable;
-                rothContributionBasis += config.Financial.AnnualContributionRothIRA;
+                taxableCostBasis += contributionTaxable;
+                rothContributionBasis += contributionRoth;
+
+                // Compound next year's contributions by the configured growth rate
+                contribution401k *= 1 + config.Financial.AnnualContribution401kIncrease;
+                contributionRoth *= 1 + config.Financial.AnnualContributionRothIRAIncrease;
+                contributionTaxable *= 1 + config.Financial.AnnualContributionTaxableIncrease;
             }
         }
 
@@ -356,6 +380,11 @@ public class FireCalculator : IFireCalculator
         var taxableCostBasis = config.Accounts.TaxableCostBasis;
         var rothContributionBasis = config.Accounts.RothContributionBasis;
 
+        // Track each contribution separately so it can grow each year
+        var contribution401k = config.Financial.AnnualContribution401k;
+        var contributionRoth = config.Financial.AnnualContributionRothIRA;
+        var contributionTaxable = config.Financial.AnnualContributionTaxable;
+
         // Simulate year by year with contributions until portfolio can sustain retirement
         for (var age = config.Personal.CurrentAge; age <= 100; age++) {
             var currentTotalBalance = balance401k + balanceRoth + balanceTaxable;
@@ -367,13 +396,18 @@ public class FireCalculator : IFireCalculator
             }
 
             // Add contributions to each account and apply growth for next year
-            balance401k = (balance401k + config.Financial.AnnualContribution401k) * (1 + config.Financial.ExpectedGrowthRate);
-            balanceRoth = (balanceRoth + config.Financial.AnnualContributionRothIRA) * (1 + config.Financial.ExpectedGrowthRate);
-            balanceTaxable = (balanceTaxable + config.Financial.AnnualContributionTaxable) * (1 + config.Financial.ExpectedGrowthRate);
+            balance401k = (balance401k + contribution401k) * (1 + config.Financial.ExpectedGrowthRate);
+            balanceRoth = (balanceRoth + contributionRoth) * (1 + config.Financial.ExpectedGrowthRate);
+            balanceTaxable = (balanceTaxable + contributionTaxable) * (1 + config.Financial.ExpectedGrowthRate);
 
             // Update cost bases (contributions add to basis, growth doesn't)
-            taxableCostBasis += config.Financial.AnnualContributionTaxable;
-            rothContributionBasis += config.Financial.AnnualContributionRothIRA;
+            taxableCostBasis += contributionTaxable;
+            rothContributionBasis += contributionRoth;
+
+            // Compound next year's contributions by the configured growth rate
+            contribution401k *= 1 + config.Financial.AnnualContribution401kIncrease;
+            contributionRoth *= 1 + config.Financial.AnnualContributionRothIRAIncrease;
+            contributionTaxable *= 1 + config.Financial.AnnualContributionTaxableIncrease;
         }
 
         // Never reaches Full FIRE
@@ -457,5 +491,48 @@ public class FireCalculator : IFireCalculator
         }
 
         return true;
+    }
+
+    /// <summary>
+    ///     Projects the future value of a balance with an annual contribution that compounds
+    ///     at `contributionGrowthRate` each year. Uses end-of-year contribution timing,
+    ///     equivalent to the future value of a geometrically increasing annuity-immediate.
+    /// </summary>
+    private static decimal ProjectBalanceWithGrowingContributions(
+        decimal startingBalance,
+        decimal growthRate,
+        decimal baseContribution,
+        decimal contributionGrowthRate,
+        int years)
+    {
+        if (years <= 0)
+            return startingBalance;
+
+        var balance = startingBalance;
+        var contribution = baseContribution;
+        for (var y = 0; y < years; y++) {
+            balance = balance * (1 + growthRate) + contribution;
+            contribution *= 1 + contributionGrowthRate;
+        }
+
+        return balance;
+    }
+
+    /// <summary>
+    ///     Sum of contributions over `years` where the contribution compounds at
+    ///     `contributionGrowthRate` each year: C + C*(1+r) + C*(1+r)^2 + ... + C*(1+r)^(n-1).
+    /// </summary>
+    private static decimal CumulativeContributions(
+        decimal baseContribution,
+        decimal contributionGrowthRate,
+        int years)
+    {
+        if (years <= 0)
+            return 0;
+        if (contributionGrowthRate == 0)
+            return years * baseContribution;
+
+        var multiplier = (decimal)Math.Pow((double)(1 + contributionGrowthRate), years);
+        return baseContribution * (multiplier - 1) / contributionGrowthRate;
     }
 }
